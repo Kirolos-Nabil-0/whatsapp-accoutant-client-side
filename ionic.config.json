@@ -1,0 +1,7 @@
+{
+  "name": "whatsapp-accoutant-client-side",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "vue"
+}

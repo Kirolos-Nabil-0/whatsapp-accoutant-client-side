@@ -1,0 +1,379 @@
+WHATSAPP WORKER API SPECIFICATION
+Version: 2.0.0
+Base URL: http://localhost:3001
+Last Updated: 2026-01-31
+
+==================================================
+SECTION 1 — OVERVIEW
+====================
+
+What is WhatsApp Worker?
+
+WhatsApp Worker is a backend service that connects your application to WhatsApp.
+It allows your system to send, receive, and process WhatsApp messages programmatically.
+
+Primary capabilities:
+
+* Send WhatsApp messages via REST API
+* Receive and process incoming WhatsApp messages
+* Track customer accounting using Arabic WhatsApp chat commands
+
+Target use case:
+Mobile phone shops in Egypt that need to track customer debts and payments directly inside WhatsApp, without using a separate accounting app.
+
+Example Arabic commands:
+
+* "عليك 1200 شاشة سامسونج" → Customer owes 1200 EGP
+* "تم دفع 500" → Customer paid 500 EGP
+* "كشف حساب" → Show current balance
+
+The system automatically replies with confirmation and updated balance.
+
+==================================================
+SECTION 2 — SYSTEM ARCHITECTURE
+===============================
+
+High-level flow:
+
+Admin Panel (Vue / React)
+→ HTTP requests
+→ WhatsApp Worker (this service)
+→ WebSocket
+→ WhatsApp Servers
+
+Session and transaction storage:
+
+* PostgreSQL: accounting transactions
+* Redis: WhatsApp session persistence
+
+Frontend responsibility:
+
+* Display QR code
+* Show connection status
+* Trigger reconnect or logout
+
+All accounting logic happens inside WhatsApp chats.
+
+==================================================
+SECTION 3 — KEY FEATURES
+========================
+
+* QR-based WhatsApp authentication (similar to WhatsApp Web)
+* REST API for sending messages
+* Automatic reconnection with retry limits
+* Session persistence (Redis or local)
+* Arabic accounting command parser
+* Soft-delete transaction edits (audit-safe)
+
+==================================================
+SECTION 4 — FRONTEND RESPONSIBILITIES
+=====================================
+
+Screen 1: Connection Screen
+
+* Show QR code when status = "qr_ready"
+* Show "Connected" when status = "connected"
+* Show "Reconnecting..." when reconnection.pending = true
+* Poll /status every 3–5 seconds
+
+Screen 2: Optional Status Dashboard
+
+* Display WhatsApp name (pushname)
+* Display session info
+* Logout button
+
+Primary endpoints used by frontend:
+
+* GET /status
+* GET /qr
+* POST /init
+* POST /logout
+
+Note:
+The frontend usually does NOT call POST /send.
+The shop owner sends messages directly from their WhatsApp app.
+
+==================================================
+SECTION 5 — AUTHENTICATION
+==========================
+
+Authentication method:
+API Key via HTTP header
+
+Header:
+X-API-Key: your-api-key-here
+
+Unauthenticated endpoint:
+
+* GET /health
+
+Authentication errors:
+401 → Missing API key
+403 → Invalid API key
+
+==================================================
+SECTION 6 — CONNECTION STATUS FLOW
+==================================
+
+Possible states:
+disconnected → connecting → qr_ready → connected
+
+State meanings:
+
+* disconnected: not connected to WhatsApp
+* connecting: trying to establish connection
+* qr_ready: QR code available for scanning
+* connected: ready to send and receive messages
+
+Frontend behavior depends on current state.
+
+==================================================
+SECTION 7 — API ENDPOINTS
+=========================
+
+---
+
+## GET /health
+
+Purpose: health check
+Authentication: none
+
+Response:
+status: "ok"
+timestamp: ISO string
+uptime: seconds
+
+---
+
+## GET /status
+
+Purpose: current WhatsApp connection status
+Authentication: required
+
+Response fields:
+status: disconnected | connecting | qr_ready | connected
+connected: boolean
+info.pushname: WhatsApp display name
+info.jid: WhatsApp JID
+reconnection.pending: boolean
+reconnection.attempts: number
+reconnection.maxAttempts: number
+reconnection.whatsappLoggedOut: boolean
+session.key: redis key
+session.exists: boolean
+session.size: bytes
+session.source: redis | local
+
+---
+
+## GET /qr
+
+Purpose: fetch QR code for WhatsApp authentication
+
+Response when available:
+qr: raw QR string
+status: qr_ready
+qrDataUrl: base64 PNG image (256x256)
+
+Response when unavailable:
+qr: null
+status: connected
+
+Polling recommendation:
+Poll every 2–3 seconds while status = qr_ready.
+
+---
+
+## POST /send
+
+Purpose: send WhatsApp message programmatically
+
+Request fields:
+phone: string (10–15 digits, country code required)
+message: string
+
+Accepted phone formats:
+
+* 201234567890
+* +201234567890
+* +20-123-456-7890 (non-digits stripped)
+
+Errors:
+400 → missing or invalid fields
+503 → WhatsApp not connected
+500 → message sending failed
+
+---
+
+## POST /logout
+
+Purpose: disconnect WhatsApp and clear session
+
+Result:
+
+* Success even if already disconnected
+* Requires new QR scan to reconnect
+
+---
+
+## POST /init
+
+Purpose: initialize or reinitialize WhatsApp client
+
+Possible results:
+
+* Already connected
+* Already initializing
+* Started connecting
+
+---
+
+## POST /clear-session
+
+Purpose: delete stored WhatsApp session
+
+Use cases:
+
+* Corrupted session
+* Switch WhatsApp account
+* Troubleshooting
+
+After use:
+Call /init and scan QR again.
+
+---
+
+## GET /debug
+
+Purpose: troubleshooting only
+
+Includes:
+
+* Environment config
+* WhatsApp internal state
+* Session storage info
+* Recent logs
+
+==================================================
+SECTION 8 — ERROR HANDLING
+==========================
+
+Standard error format:
+error: human-readable message
+details: optional extra info
+
+HTTP status usage:
+200 → success
+400 → bad request
+401 → missing API key
+403 → invalid API key
+404 → endpoint not found
+500 → server error
+503 → WhatsApp not connected
+
+Retry strategy for 503:
+
+1. Call /status
+2. If reconnection.pending = true → wait 5–10 seconds
+3. If status = qr_ready → show QR
+4. If disconnected → call /init
+
+==================================================
+SECTION 9 — TYPES (REFERENCE)
+=============================
+
+ConnectionStatus:
+
+* disconnected
+* connecting
+* qr_ready
+* connected
+
+Common response objects:
+
+* StatusResponse
+* QRResponse
+* SendMessageResponse
+* ErrorResponse
+* HealthResponse
+
+(All fields exactly match API responses described above.)
+
+==================================================
+SECTION 10 — ACCOUNTING MODULE (WHATSAPP ONLY)
+==============================================
+
+Important:
+This module does NOT use REST APIs.
+It works by intercepting WhatsApp messages sent by the shop owner.
+
+Flow:
+
+1. Shop owner sends Arabic command in WhatsApp
+2. System parses message
+3. Transaction is stored
+4. System auto-replies with confirmation and balance
+
+Supported commands:
+
+* "ليك [amount] [note]" → Shop owes customer
+* "عليك [amount] [note]" → Customer owes shop
+* "تم دفع [amount] [note]" → Payment received
+* "تم تحويل [amount]" → Payment sent
+* "كشف حساب" → Show balance
+* "تعديل [ref] [amount] [note]" → Edit transaction
+
+Auto-reply includes:
+
+* Confirmation message
+* Transaction amount
+* Transaction type
+* Current balance
+* Transaction reference number
+
+Balance meanings:
+
+* "عليك X" → customer owes shop
+* "ليك X" → shop owes customer
+* "الحساب متوازن" → zero balance
+
+Storage:
+
+* PostgreSQL
+* Customers identified by phone number
+
+==================================================
+SECTION 11 — FRONTEND & ACCOUNTING RELATIONSHIP
+===============================================
+
+Frontend does NOT:
+
+* Send accounting commands
+* Manage balances
+
+Frontend ONLY:
+
+* Connect WhatsApp
+* Monitor connection status
+
+Shop owner uses:
+
+* WhatsApp mobile app
+* Arabic chat commands
+
+==================================================
+SECTION 12 — QUICK ENDPOINT SUMMARY
+===================================
+
+/health        GET   no auth   health check
+/status        GET   auth      connection status
+/qr            GET   auth      QR code
+/send          POST  auth      send message
+/logout        POST  auth      disconnect
+/init          POST  auth      initialize
+/clear-session POST  auth      clear session
+/debug         GET   auth      debugging
+
+==================================================
+END OF DOCUMENT
+===============

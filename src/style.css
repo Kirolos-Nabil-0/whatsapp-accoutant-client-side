@@ -1,0 +1,264 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap');
+
+/* RTL Arabic Font Support */
+:root {
+  --ion-font-family: 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+  /* WhatsApp brand colors */
+  --ion-color-whatsapp: #25D366;
+  --ion-color-whatsapp-rgb: 37, 211, 102;
+  --ion-color-whatsapp-contrast: #ffffff;
+  --ion-color-whatsapp-shade: #20bd5a;
+  --ion-color-whatsapp-tint: #3bd775;
+
+  /* App-specific colors */
+  --wa-surface-light: #ffffff;
+  --wa-surface-dark: #1c1c1e;
+  --wa-text-secondary-light: #6c757d;
+  --wa-text-secondary-dark: #98989d;
+  --wa-card-bg-light: #f8f9fa;
+  --wa-card-bg-dark: #2c2c2e;
+
+  /* Animation durations */
+  --wa-transition-fast: 150ms;
+  --wa-transition-medium: 250ms;
+  --wa-transition-slow: 350ms;
+
+  /* Border radius */
+  --wa-radius-sm: 8px;
+  --wa-radius-md: 12px;
+  --wa-radius-lg: 16px;
+  --wa-radius-xl: 24px;
+  --wa-radius-full: 50%;
+}
+
+body {
+  font-family: var(--ion-font-family);
+}
+
+[dir='rtl'] body {
+  direction: rtl;
+}
+
+/* WhatsApp color definition */
+.ion-color-whatsapp {
+  --ion-color-base: var(--ion-color-whatsapp);
+  --ion-color-base-rgb: var(--ion-color-whatsapp-rgb);
+  --ion-color-contrast: var(--ion-color-whatsapp-contrast);
+  --ion-color-shade: var(--ion-color-whatsapp-shade);
+  --ion-color-tint: var(--ion-color-whatsapp-tint);
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --wa-surface: var(--wa-surface-dark);
+    --wa-text-secondary: var(--wa-text-secondary-dark);
+    --wa-card-bg: var(--wa-card-bg-dark);
+  }
+
+  /* Dark mode specific adjustments */
+  ion-content {
+    --background: var(--ion-color-dark);
+  }
+
+  ion-card {
+    --background: var(--ion-color-dark-shade);
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --wa-surface: var(--wa-surface-light);
+    --wa-text-secondary: var(--wa-text-secondary-light);
+    --wa-card-bg: var(--wa-card-bg-light);
+  }
+}
+
+/* iOS safe area support */
+ion-content {
+  --padding-top: env(safe-area-inset-top);
+  --padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Smooth transitions - exclude scroll and transform properties */
+* {
+  transition-property: background-color, color, border-color, box-shadow, opacity;
+  transition-duration: var(--wa-transition-medium);
+  transition-timing-function: ease-in-out;
+}
+
+/* Disable transitions for reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Card styling consistency */
+ion-card {
+  margin: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  border-radius: var(--wa-radius-lg);
+  transition: box-shadow var(--wa-transition-medium) ease, transform var(--wa-transition-medium) ease;
+}
+
+ion-card:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+@media (prefers-color-scheme: dark) {
+  ion-card {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  }
+
+  ion-card:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  }
+}
+
+/* Button consistency */
+ion-button {
+  --box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  transition: transform var(--wa-transition-fast) ease, box-shadow var(--wa-transition-fast) ease;
+}
+
+ion-button:active {
+  transform: scale(0.98);
+}
+
+/* Input styling consistency */
+ion-input,
+ion-textarea,
+ion-select {
+  --border-radius: var(--wa-radius-md);
+}
+
+/* Toolbar styling */
+ion-toolbar {
+  --min-height: 56px;
+}
+
+@media (min-width: 768px) {
+  ion-toolbar {
+    --min-height: 64px;
+  }
+}
+
+/* Grid system for responsive layouts */
+@media (min-width: 768px) {
+  .ion-hide-md-down {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .ion-hide-md-up {
+    display: none;
+  }
+}
+
+/* Focus states for accessibility */
+ion-button:focus,
+ion-input:focus,
+ion-textarea:focus,
+ion-select:focus {
+  outline: 2px solid var(--ion-color-whatsapp);
+  outline-offset: 2px;
+}
+
+/* Loading state skeleton animation */
+@keyframes skeleton-loading {
+  0% {
+    background-position: -200px 0;
+  }
+  100% {
+    background-position: calc(200px + 100%) 0;
+  }
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--ion-color-light-shade) 25%,
+    var(--ion-color-light-tint) 50%,
+    var(--ion-color-light-shade) 75%
+  );
+  background-size: 200px 100%;
+  animation: skeleton-loading 1.5s infinite;
+  border-radius: var(--wa-radius-sm);
+}
+
+@media (prefers-color-scheme: dark) {
+  .skeleton {
+    background: linear-gradient(
+      90deg,
+      var(--ion-color-dark-shade) 25%,
+      var(--ion-color-dark-tint) 50%,
+      var(--ion-color-dark-shade) 75%
+    );
+    background-size: 200px 100%;
+  }
+}
+
+/* Utility classes */
+.text-center {
+  text-align: center;
+}
+
+.text-start {
+  text-align: start;
+}
+
+.text-end {
+  text-align: end;
+}
+
+.mt-sm { margin-top: var(--ion-spacing-sm); }
+.mt-md { margin-top: var(--ion-spacing-md); }
+.mt-lg { margin-top: var(--ion-spacing-lg); }
+.mt-xl { margin-top: var(--ion-spacing-xl); }
+
+.mb-sm { margin-bottom: var(--ion-spacing-sm); }
+.mb-md { margin-bottom: var(--ion-spacing-md); }
+.mb-lg { margin-bottom: var(--ion-spacing-lg); }
+.mb-xl { margin-bottom: var(--ion-spacing-xl); }
+
+.p-sm { padding: var(--ion-spacing-sm); }
+.p-md { padding: var(--ion-spacing-md); }
+.p-lg { padding: var(--ion-spacing-lg); }
+.p-xl { padding: var(--ion-spacing-xl); }
+
+/* Page transitions */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity var(--wa-transition-medium) ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+.slide-up-enter-active,
+.slide-up-leave-active {
+  transition: all var(--wa-transition-medium) ease;
+}
+
+.slide-up-enter-from {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.slide-up-leave-to {
+  opacity: 0;
+  transform: translateY(-20px);
+}
+
+/* IonRouterOutlet transitions */
+ion-router-outlet {
+  transition: opacity var(--wa-transition-medium) ease;
+}
