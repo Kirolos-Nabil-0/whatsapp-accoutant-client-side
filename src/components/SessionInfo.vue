@@ -69,7 +69,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { storeToRefs } from 'pinia'
-import type { ConnectionStatus } from '@/api/whatsapp-api'
 import {
   IonCard,
   IonCardHeader,

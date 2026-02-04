@@ -222,7 +222,8 @@ async function handlePullRefresh(event: CustomEvent) {
   } catch (err) {
     console.error('Failed to refresh:', err)
   } finally {
-    event.target.complete()
+    const target = event.target as unknown as { complete?: () => void }
+    target?.complete?.()
   }
 }
 

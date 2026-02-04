@@ -167,7 +167,10 @@ export function convertArabicNumerals(str: string): string {
 
   let result = str
   arabicNumerals.forEach((arabic, index) => {
-    result = result.replace(new RegExp(arabic, 'g'), westernNumerals[index])
+    const replacement = westernNumerals[index]
+    if (replacement !== undefined) {
+      result = result.replace(new RegExp(arabic, 'g'), replacement)
+    }
   })
 
   return result
