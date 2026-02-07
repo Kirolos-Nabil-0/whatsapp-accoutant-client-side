@@ -12,11 +12,18 @@
     </ion-header>
 
     <ion-content :fullscreen="true" class="ion-padding">
+      <ion-refresher slot="fixed" @ionRefresh="handleRefresh">
+        <ion-refresher-content />
+      </ion-refresher>
+
       <ion-grid>
         <ion-row>
           <ion-col size="12" size-md="10" offset-md="1" size-lg="8" offset-lg="2">
             <!-- Session Info -->
             <SessionInfo />
+
+            <!-- Accounting Summary -->
+            <AccountingSummary />
 
             <!-- Quick Actions -->
             <ion-card class="actions-card">
@@ -28,24 +35,23 @@
                   <ion-col size="12" size-md="6">
                     <ion-button
                       expand="block"
+                      color="primary"
+                      @click="goToAccounting"
+                      class="quick-action-button"
+                    >
+                      <ion-icon slot="start" :icon="receiptOutline" />
+                      إدارة الحسابات
+                    </ion-button>
+                  </ion-col>
+                  <ion-col size="12" size-md="6">
+                    <ion-button
+                      expand="block"
                       color="whatsapp"
                       @click="goToMessages"
                       class="quick-action-button"
                     >
                       <ion-icon slot="start" :icon="chatbubbleOutline" />
                       إرسال رسالة
-                    </ion-button>
-                  </ion-col>
-                  <ion-col size="12" size-md="6">
-                    <ion-button
-                      expand="block"
-                      fill="outline"
-                      color="danger"
-                      @click="confirmLogout"
-                      class="quick-action-button logout-button"
-                    >
-                      <ion-icon slot="start" :icon="logOutOutline" />
-                      تسجيل الخروج
                     </ion-button>
                   </ion-col>
                 </ion-row>
@@ -137,6 +143,8 @@ import {
   IonToolbar,
   IonTitle,
   IonContent,
+  IonRefresher,
+  IonRefresherContent,
   IonGrid,
   IonRow,
   IonCol,
@@ -155,16 +163,19 @@ import {
 import {
   logOutOutline,
   chatbubbleOutline,
+  receiptOutline,
   checkmarkCircle,
   alertCircle,
   refreshOutline
 } from 'ionicons/icons'
 import { useConnectionStore } from '@/stores/connection'
+import { useAccountingStore } from '@/stores/accounting'
 import { whatsappApi, type HealthResponse } from '@/api/whatsapp-api'
-import { SessionInfo, DebugCard } from '@/components'
+import { SessionInfo, DebugCard, AccountingSummary } from '@/components'
 
 const router = useRouter()
 const connectionStore = useConnectionStore()
+const accountingStore = useAccountingStore()
 
 const showLogoutAlert = ref(false)
 const healthStatus = ref<'ok' | 'error'>('ok')
@@ -175,8 +186,8 @@ function goToMessages() {
   router.push('/messages')
 }
 
-function confirmLogout() {
-  showLogoutAlert.value = true
+function goToAccounting() {
+  router.push('/accounting')
 }
 
 async function handleLogout() {
@@ -186,6 +197,19 @@ async function handleLogout() {
     router.push('/connection')
   } catch (err) {
     error.value = 'فشل تسجيل الخروج'
+  }
+}
+
+async function handleRefresh(event: CustomEvent) {
+  try {
+    await Promise.all([
+      accountingStore.fetchCustomers(),
+      checkHealth()
+    ])
+  } catch (err) {
+    // Errors are handled by stores
+  } finally {
+    ;(event.target as HTMLIonRefresherElement)?.complete()
   }
 }
 
@@ -207,6 +231,10 @@ function formatUptime(seconds: number): string {
 
 onMounted(() => {
   checkHealth()
+  // Fetch accounting data for summary (don't block on errors)
+  accountingStore.fetchCustomers().catch(() => {
+    // Error will be displayed in AccountingSummary component
+  })
 })
 </script>
 

@@ -1,7 +1,7 @@
 <template>
   <ion-tabs>
     <ion-router-outlet />
-    <ion-tab-bar slot="bottom" class="app-tab-bar">
+    <ion-tab-bar v-if="showTabs" slot="bottom" class="app-tab-bar">
       <ion-tab-button tab="connection" href="/connection">
         <ion-icon :icon="wifiOutline" />
         <ion-label>الاتصال</ion-label>
@@ -26,6 +26,8 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
 import {
   IonTabs,
   IonTabBar,
@@ -35,6 +37,11 @@ import {
   IonRouterOutlet
 } from '@ionic/vue'
 import { wifiOutline, gridOutline, chatbubbleOutline, receiptOutline } from 'ionicons/icons'
+
+const route = useRoute()
+
+// Hide tabs on connection page to keep it clean
+const showTabs = computed(() => route.path !== '/connection')
 </script>
 
 <style scoped>
