@@ -1,46 +1,229 @@
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Amiri:wght@700&family=Tajawal:wght@800&family=El+Messiri:wght@700&display=swap');
 
-/* RTL Arabic Font Support */
 :root {
-  --ion-font-family: 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  /* Brand Colors */
+  --wa-primary: #1B8A5A;
+  --wa-primary-rgb: 27, 138, 90;
+  --wa-primary-light: #25D366;
+  --wa-primary-light-rgb: 37, 211, 102;
+  --wa-primary-dark: #14694A;
+  --wa-primary-contrast: #FFFFFF;
 
-  /* WhatsApp brand colors */
-  --ion-color-whatsapp: #25D366;
-  --ion-color-whatsapp-rgb: 37, 211, 102;
-  --ion-color-whatsapp-contrast: #ffffff;
-  --ion-color-whatsapp-shade: #20bd5a;
-  --ion-color-whatsapp-tint: #3bd775;
+  /* Semantic Colors */
+  --wa-danger: #E53935;
+  --wa-danger-rgb: 229, 57, 53;
+  --wa-danger-light: #FF6B6B;
+  --wa-danger-bg: rgba(229, 57, 53, 0.08);
+  --wa-success: #43A047;
+  --wa-success-rgb: 67, 160, 71;
+  --wa-success-light: #66BB6A;
+  --wa-success-bg: rgba(67, 160, 71, 0.08);
+  --wa-warning: #FB8C00;
+  --wa-warning-rgb: 251, 140, 0;
+  --wa-warning-bg: rgba(251, 140, 0, 0.08);
+  --wa-info: #1E88E5;
+  --wa-info-rgb: 30, 136, 229;
+  --wa-info-bg: rgba(30, 136, 229, 0.08);
 
-  /* App-specific colors */
-  --wa-surface-light: #ffffff;
-  --wa-surface-dark: #1c1c1e;
-  --wa-text-secondary-light: #6c757d;
-  --wa-text-secondary-dark: #98989d;
-  --wa-card-bg-light: #f8f9fa;
-  --wa-card-bg-dark: #2c2c2e;
+  /* Neutral Colors (Light Mode) */
+  --wa-background: #F5F6FA;
+  --wa-surface: #FFFFFF;
+  --wa-surface-secondary: #F8F9FC;
+  --wa-border: #E8EAF0;
+  --wa-border-light: #F0F1F5;
+  --wa-text-primary: #1A1D26;
+  --wa-text-secondary: #6B7280;
+  --wa-text-tertiary: #9CA3AF;
+  --wa-text-inverse: #FFFFFF;
 
-  /* Animation durations */
-  --wa-transition-fast: 150ms;
-  --wa-transition-medium: 250ms;
-  --wa-transition-slow: 350ms;
+  /* Elevation */
+  --wa-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --wa-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --wa-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.04);
+  --wa-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.10), 0 4px 8px rgba(0, 0, 0, 0.04);
+  --wa-shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.12), 0 8px 16px rgba(0, 0, 0, 0.06);
 
-  /* Border radius */
+  /* Border Radius */
+  --wa-radius-xs: 4px;
   --wa-radius-sm: 8px;
   --wa-radius-md: 12px;
   --wa-radius-lg: 16px;
-  --wa-radius-xl: 24px;
-  --wa-radius-full: 50%;
+  --wa-radius-xl: 20px;
+  --wa-radius-2xl: 24px;
+  --wa-radius-full: 9999px;
+
+  /* Spacing */
+  --wa-space-1: 4px;
+  --wa-space-2: 8px;
+  --wa-space-3: 12px;
+  --wa-space-4: 16px;
+  --wa-space-5: 20px;
+  --wa-space-6: 24px;
+  --wa-space-8: 32px;
+  --wa-space-10: 40px;
+  --wa-space-12: 48px;
+  --wa-space-16: 64px;
+
+  /* Typography */
+  --wa-font-family: 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --wa-font-mono: 'Courier New', monospace;
+  --wa-text-xs: 0.6875rem;
+  --wa-text-sm: 0.8125rem;
+  --wa-text-base: 0.9375rem;
+  --wa-text-lg: 1.0625rem;
+  --wa-text-xl: 1.25rem;
+  --wa-text-2xl: 1.5rem;
+  --wa-text-3xl: 1.875rem;
+  --wa-font-normal: 400;
+  --wa-font-medium: 500;
+  --wa-font-semibold: 600;
+  --wa-font-bold: 700;
+  --wa-leading-tight: 1.25;
+  --wa-leading-normal: 1.5;
+
+  /* Transitions */
+  --wa-transition-fast: 120ms;
+  --wa-transition-normal: 200ms;
+  --wa-transition-slow: 350ms;
+  --wa-ease-default: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Chart Colors */
+  --wa-chart-debt: #E53935;
+  --wa-chart-credit: #43A047;
+  --wa-chart-grid: #E8EAF0;
+
+  /* Avatar palette */
+  --wa-avatar-1: #5C6BC0;
+  --wa-avatar-2: #26A69A;
+  --wa-avatar-3: #EF5350;
+  --wa-avatar-4: #AB47BC;
+  --wa-avatar-5: #42A5F5;
+  --wa-avatar-6: #66BB6A;
+  --wa-avatar-7: #FFA726;
+  --wa-avatar-8: #78909C;
+
+  /* ===========================
+     Ionic Theme Integration
+     =========================== */
+
+  /* Typography */
+  --ion-font-family: var(--wa-font-family);
+
+  /* Background & text */
+  --ion-background-color: var(--wa-background);
+  --ion-background-color-rgb: 245, 246, 250;
+  --ion-text-color: var(--wa-text-primary);
+  --ion-text-color-rgb: 26, 29, 38;
+
+  /* Component backgrounds */
+  --ion-card-background: var(--wa-surface);
+  --ion-item-background: var(--wa-surface);
+  --ion-toolbar-background: var(--wa-surface);
+  --ion-tab-bar-background: var(--wa-surface);
+  --ion-border-color: var(--wa-border);
+
+  /* Primary color (used by ion-button, ion-fab-button, ion-segment indicator, etc.) */
+  --ion-color-primary: var(--wa-primary);
+  --ion-color-primary-rgb: var(--wa-primary-rgb);
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: var(--wa-primary-dark);
+  --ion-color-primary-tint: var(--wa-primary-light);
+
+  /* Danger color */
+  --ion-color-danger: var(--wa-danger);
+  --ion-color-danger-rgb: var(--wa-danger-rgb);
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #c62828;
+  --ion-color-danger-tint: var(--wa-danger-light);
+
+  /* Success color */
+  --ion-color-success: var(--wa-success);
+  --ion-color-success-rgb: var(--wa-success-rgb);
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #2e7d32;
+  --ion-color-success-tint: var(--wa-success-light);
+
+  /* Warning color */
+  --ion-color-warning: var(--wa-warning);
+  --ion-color-warning-rgb: var(--wa-warning-rgb);
+  --ion-color-warning-contrast: #000000;
+  --ion-color-warning-contrast-rgb: 0, 0, 0;
+  --ion-color-warning-shade: #e65100;
+  --ion-color-warning-tint: #FFA726;
+
+  /* Medium color (used by color="medium" on buttons etc.) */
+  --ion-color-medium: var(--wa-text-secondary);
+  --ion-color-medium-rgb: 107, 114, 128;
+  --ion-color-medium-contrast: #ffffff;
+  --ion-color-medium-contrast-rgb: 255, 255, 255;
+  --ion-color-medium-shade: #4b5563;
+  --ion-color-medium-tint: #9CA3AF;
+
+  /* Light color */
+  --ion-color-light: var(--wa-surface);
+  --ion-color-light-rgb: 255, 255, 255;
+  --ion-color-light-contrast: var(--wa-text-primary);
+  --ion-color-light-contrast-rgb: 26, 29, 38;
+  --ion-color-light-shade: var(--wa-surface-secondary);
+  --ion-color-light-tint: #ffffff;
+
+  /* Custom WhatsApp color */
+  --ion-color-whatsapp: var(--wa-primary-light);
+  --ion-color-whatsapp-rgb: var(--wa-primary-light-rgb);
+  --ion-color-whatsapp-contrast: #ffffff;
+  --ion-color-whatsapp-shade: var(--wa-primary);
+  --ion-color-whatsapp-tint: #3bd775;
+
+  /* Stepped colors for light mode (background #F5F6FA toward text #1A1D26) */
+  --ion-background-color-step-50: #ecedf2;
+  --ion-background-color-step-100: #e3e4ea;
+  --ion-background-color-step-150: #d9dbe2;
+  --ion-background-color-step-200: #d0d2da;
+  --ion-background-color-step-250: #c7c9d2;
+  --ion-background-color-step-300: #bdbfca;
+  --ion-background-color-step-350: #b4b6c1;
+  --ion-background-color-step-400: #abadba;
+  --ion-background-color-step-450: #a1a4b2;
+  --ion-background-color-step-500: #989baa;
+  --ion-background-color-step-550: #8f92a2;
+  --ion-background-color-step-600: #85899a;
+  --ion-background-color-step-650: #7c8092;
+  --ion-background-color-step-700: #73778a;
+  --ion-background-color-step-750: #696e81;
+  --ion-background-color-step-800: #606579;
+  --ion-background-color-step-850: #575c71;
+  --ion-background-color-step-900: #4d5269;
+  --ion-background-color-step-950: #444961;
+
+  /* Stepped text colors for light mode (text #1A1D26 toward background #F5F6FA) */
+  --ion-text-color-step-50: #2a2d38;
+  --ion-text-color-step-100: #3a3e4a;
+  --ion-text-color-step-150: #4a4e5c;
+  --ion-text-color-step-200: #5a5f6e;
+  --ion-text-color-step-250: #6a6f80;
+  --ion-text-color-step-300: #7a8092;
+  --ion-text-color-step-350: #8a90a2;
+  --ion-text-color-step-400: #9aa0b2;
+  --ion-text-color-step-450: #aab0c2;
+  --ion-text-color-step-500: #bac0d0;
+  --ion-text-color-step-550: #c4c9d6;
+  --ion-text-color-step-600: #cdd2dc;
+  --ion-text-color-step-650: #d6dbe2;
+  --ion-text-color-step-700: #e0e3e8;
+  --ion-text-color-step-750: #e5e7ec;
+  --ion-text-color-step-800: #e9ebf0;
+  --ion-text-color-step-850: #edeef3;
+  --ion-text-color-step-900: #f0f1f5;
+  --ion-text-color-step-950: #f3f4f7;
 }
 
 body {
-  font-family: var(--ion-font-family);
+  font-family: var(--wa-font-family);
 }
 
-[dir='rtl'] body {
-  direction: rtl;
-}
-
-/* WhatsApp color definition */
 .ion-color-whatsapp {
   --ion-color-base: var(--ion-color-whatsapp);
   --ion-color-base-rgb: var(--ion-color-whatsapp-rgb);
@@ -49,216 +232,372 @@ body {
   --ion-color-tint: var(--ion-color-whatsapp-tint);
 }
 
-/* Dark mode support */
+/* =======================================
+   Dark Mode
+   ======================================= */
 @media (prefers-color-scheme: dark) {
   :root {
-    --wa-surface: var(--wa-surface-dark);
-    --wa-text-secondary: var(--wa-text-secondary-dark);
-    --wa-card-bg: var(--wa-card-bg-dark);
+    /* Custom tokens */
+    --wa-background: #0F1117;
+    --wa-surface: #1A1D26;
+    --wa-surface-secondary: #22252E;
+    --wa-border: #2E3240;
+    --wa-border-light: #252832;
+    --wa-text-primary: #F0F1F5;
+    --wa-text-secondary: #9CA3AF;
+    --wa-text-tertiary: #6B7280;
+    --wa-text-inverse: #1A1D26;
+    --wa-danger: #FF6B6B;
+    --wa-danger-rgb: 255, 107, 107;
+    --wa-danger-bg: rgba(255, 107, 107, 0.12);
+    --wa-success: #66BB6A;
+    --wa-success-rgb: 102, 187, 106;
+    --wa-success-bg: rgba(102, 187, 106, 0.12);
+    --wa-warning: #FFA726;
+    --wa-warning-rgb: 255, 167, 38;
+    --wa-warning-bg: rgba(255, 167, 38, 0.12);
+    --wa-info: #42A5F5;
+    --wa-info-rgb: 66, 165, 245;
+    --wa-info-bg: rgba(66, 165, 245, 0.12);
+    --wa-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.2);
+    --wa-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
+    --wa-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4), 0 2px 4px rgba(0, 0, 0, 0.2);
+    --wa-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5), 0 4px 8px rgba(0, 0, 0, 0.3);
+    --wa-shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.6), 0 8px 16px rgba(0, 0, 0, 0.3);
+    --wa-chart-debt: #FF6B6B;
+    --wa-chart-credit: #66BB6A;
+    --wa-chart-grid: #2E3240;
+    --wa-primary: #25D366;
+    --wa-primary-rgb: 37, 211, 102;
+    --wa-primary-dark: #1B8A5A;
+
+    /* Ionic color palette for dark */
+    --ion-color-primary: #25D366;
+    --ion-color-primary-rgb: 37, 211, 102;
+    --ion-color-primary-shade: #1B8A5A;
+    --ion-color-primary-tint: #3bd775;
+
+    --ion-color-danger: #FF6B6B;
+    --ion-color-danger-rgb: 255, 107, 107;
+    --ion-color-danger-shade: #E53935;
+    --ion-color-danger-tint: #FF8A80;
+
+    --ion-color-success: #66BB6A;
+    --ion-color-success-rgb: 102, 187, 106;
+    --ion-color-success-shade: #43A047;
+    --ion-color-success-tint: #81C784;
+
+    --ion-color-warning: #FFA726;
+    --ion-color-warning-rgb: 255, 167, 38;
+    --ion-color-warning-shade: #FB8C00;
+    --ion-color-warning-tint: #FFB74D;
+
+    --ion-color-medium: #9CA3AF;
+    --ion-color-medium-rgb: 156, 163, 175;
+    --ion-color-medium-shade: #6B7280;
+    --ion-color-medium-tint: #D1D5DB;
+
+    --ion-color-light: #1A1D26;
+    --ion-color-light-rgb: 26, 29, 38;
+    --ion-color-light-contrast: #F0F1F5;
+    --ion-color-light-contrast-rgb: 240, 241, 245;
+    --ion-color-light-shade: #0F1117;
+    --ion-color-light-tint: #22252E;
   }
 
-  /* Dark mode specific adjustments */
+  /*
+   * Override Ionic's :root.ios and :root.md dark mode with our theme.
+   * These selectors match Ionic's dark.system.css specificity so our
+   * values win (loaded after Ionic CSS).
+   */
+  :root.ios,
+  :root.md {
+    --ion-background-color: #0F1117;
+    --ion-background-color-rgb: 15, 17, 23;
+    --ion-text-color: #F0F1F5;
+    --ion-text-color-rgb: 240, 241, 245;
+    --ion-card-background: #1A1D26;
+    --ion-item-background: #1A1D26;
+    --ion-toolbar-background: #1A1D26;
+    --ion-tab-bar-background: #1A1D26;
+    --ion-border-color: #2E3240;
+
+    /* Stepped background colors (from bg #0F1117 toward text #F0F1F5) */
+    --ion-background-color-step-50: #191c24;
+    --ion-background-color-step-100: #232631;
+    --ion-background-color-step-150: #2d313e;
+    --ion-background-color-step-200: #373b4b;
+    --ion-background-color-step-250: #414658;
+    --ion-background-color-step-300: #4b5065;
+    --ion-background-color-step-350: #555b72;
+    --ion-background-color-step-400: #5f6580;
+    --ion-background-color-step-450: #69708d;
+    --ion-background-color-step-500: #737b9a;
+    --ion-background-color-step-550: #8088a3;
+    --ion-background-color-step-600: #8d94ab;
+    --ion-background-color-step-650: #9aa0b4;
+    --ion-background-color-step-700: #a7adbc;
+    --ion-background-color-step-750: #b4b9c5;
+    --ion-background-color-step-800: #c1c5ce;
+    --ion-background-color-step-850: #ced2d7;
+    --ion-background-color-step-900: #dbdee0;
+    --ion-background-color-step-950: #e8eae9;
+
+    /* Stepped text colors (from text #F0F1F5 toward bg #0F1117) */
+    --ion-text-color-step-50: #e3e4e9;
+    --ion-text-color-step-100: #d6d7dd;
+    --ion-text-color-step-150: #c9cad1;
+    --ion-text-color-step-200: #bcbdc5;
+    --ion-text-color-step-250: #afb0b9;
+    --ion-text-color-step-300: #a2a3ad;
+    --ion-text-color-step-350: #9596a1;
+    --ion-text-color-step-400: #888995;
+    --ion-text-color-step-450: #7b7c89;
+    --ion-text-color-step-500: #6e6f7d;
+    --ion-text-color-step-550: #616271;
+    --ion-text-color-step-600: #545565;
+    --ion-text-color-step-650: #474859;
+    --ion-text-color-step-700: #3a3b4d;
+    --ion-text-color-step-750: #2d2e41;
+    --ion-text-color-step-800: #212235;
+    --ion-text-color-step-850: #1c1d2e;
+    --ion-text-color-step-900: #171827;
+    --ion-text-color-step-950: #121320;
+  }
+
+  /* Ionic modal gets slightly lighter background in iOS */
+  :root.ios ion-modal {
+    --ion-background-color: var(--ion-background-color-step-100, #232631);
+    --ion-toolbar-background: var(--ion-background-color-step-150, #2d313e);
+    --ion-toolbar-border-color: var(--ion-background-color-step-250, #414658);
+  }
+
+  /* Global Ionic component dark mode overrides */
   ion-content {
-    --background: var(--ion-color-dark);
+    --background: var(--wa-background);
   }
 
   ion-card {
-    --background: var(--ion-color-dark-shade);
+    --background: var(--wa-surface);
+    color: var(--wa-text-primary);
+  }
+
+  ion-tab-bar {
+    --background: var(--wa-surface);
+    border-top: 1px solid var(--wa-border);
+  }
+
+  ion-searchbar {
+    --background: var(--wa-surface-secondary);
+    --color: var(--wa-text-primary);
+    --placeholder-color: var(--wa-text-tertiary);
+    --icon-color: var(--wa-text-tertiary);
+    --clear-button-color: var(--wa-text-secondary);
+  }
+
+  ion-segment {
+    --background: var(--wa-surface-secondary);
+  }
+
+  ion-item {
+    --background: var(--wa-surface);
+    --color: var(--wa-text-primary);
+    --border-color: var(--wa-border-light);
+  }
+
+  ion-list {
+    --background: transparent;
+  }
+
+  ion-modal {
+    --background: var(--wa-surface);
+  }
+
+  ion-action-sheet {
+    --background: var(--wa-surface);
+  }
+
+  ion-list-header {
+    --background: transparent;
+    --color: var(--wa-text-primary);
+  }
+
+  ion-note {
+    --color: var(--wa-text-secondary);
+    color: var(--wa-text-secondary);
+  }
+
+  ion-chip {
+    --background: var(--wa-surface-secondary);
+    --color: var(--wa-text-secondary);
+  }
+
+  ion-accordion-group ion-item[slot="header"] {
+    --background: var(--wa-surface);
+    --color: var(--wa-text-primary);
+  }
+
+  ion-skeleton-text {
+    --background: var(--wa-surface-secondary);
+    --background-rgb: 34, 37, 46;
+  }
+
+  ion-input,
+  ion-textarea,
+  ion-select {
+    --background: var(--wa-surface-secondary);
+    --color: var(--wa-text-primary);
+    --placeholder-color: var(--wa-text-tertiary);
+  }
+
+  ion-alert {
+    --background: var(--wa-surface);
+  }
+
+  ion-toast {
+    --background: var(--wa-surface);
+    --color: var(--wa-text-primary);
+  }
+
+  ion-toolbar {
+    --background: var(--wa-surface);
+    --color: var(--wa-text-primary);
+  }
+
+  ion-title {
+    color: var(--wa-text-primary);
+  }
+
+  ion-refresher-content {
+    --color: var(--wa-text-secondary);
+  }
+
+  ion-badge {
+    --background: var(--wa-surface-secondary);
+    --color: var(--wa-text-primary);
+  }
+
+  ion-spinner {
+    --color: var(--wa-primary);
   }
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    --wa-surface: var(--wa-surface-light);
-    --wa-text-secondary: var(--wa-text-secondary-light);
-    --wa-card-bg: var(--wa-card-bg-light);
-  }
-}
+/* =======================================
+   Global Light Mode Component Overrides
+   ======================================= */
 
-/* iOS safe area support */
+/* iOS safe area */
 ion-content {
   --padding-top: env(safe-area-inset-top);
   --padding-bottom: env(safe-area-inset-bottom);
 }
 
-/* Smooth transitions - exclude scroll and transform properties */
-* {
-  transition-property: background-color, color, border-color, box-shadow, opacity;
-  transition-duration: var(--wa-transition-medium);
-  transition-timing-function: ease-in-out;
-}
-
-/* Disable transitions for reduced motion preference */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    transition: none !important;
-    animation: none !important;
-  }
-}
-
-/* Card styling consistency */
+/* Card global styling */
 ion-card {
-  margin: 0;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   border-radius: var(--wa-radius-lg);
-  transition: box-shadow var(--wa-transition-medium) ease, transform var(--wa-transition-medium) ease;
+  box-shadow: var(--wa-shadow-sm);
+  margin: 0;
 }
 
-ion-card:hover {
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+/* Item global border color */
+ion-item {
+  --border-color: var(--wa-border-light);
 }
 
-@media (prefers-color-scheme: dark) {
-  ion-card {
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-  }
-
-  ion-card:hover {
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
-  }
+/* ion-note global theming */
+ion-note {
+  color: var(--wa-text-secondary);
 }
 
-/* Button consistency */
-ion-button {
-  --box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-  transition: transform var(--wa-transition-fast) ease, box-shadow var(--wa-transition-fast) ease;
+/* ion-list-header global theming */
+ion-list-header {
+  --background: transparent;
+  font-weight: var(--wa-font-bold);
+  font-size: var(--wa-text-lg);
+  color: var(--wa-text-primary);
+  padding-inline-start: var(--wa-space-4);
 }
 
+/* Input, textarea, select border radius */
+ion-input, ion-textarea, ion-select {
+  --border-radius: var(--wa-radius-md);
+}
+
+/* Toolbar min-height */
+ion-toolbar {
+  --min-height: 56px;
+}
+@media (min-width: 768px) {
+  ion-toolbar { --min-height: 64px; }
+}
+
+/* Focus states */
+ion-button:focus-visible,
+ion-input:focus-visible,
+ion-textarea:focus-visible {
+  outline: 2px solid var(--wa-primary);
+  outline-offset: 2px;
+}
+
+/* Interactive press feedback */
 ion-button:active {
   transform: scale(0.98);
 }
 
-/* Input styling consistency */
-ion-input,
-ion-textarea,
-ion-select {
-  --border-radius: var(--wa-radius-md);
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
-/* Toolbar styling */
-ion-toolbar {
-  --min-height: 56px;
+/* =======================================
+   Animations
+   ======================================= */
+@keyframes wa-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes wa-slide-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes wa-skeleton-pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
 }
 
+/* =======================================
+   Utility classes
+   ======================================= */
+.wa-heading-2 { font-size: var(--wa-text-2xl); font-weight: var(--wa-font-bold); line-height: var(--wa-leading-tight); }
+.wa-heading-3 { font-size: var(--wa-text-xl); font-weight: var(--wa-font-bold); line-height: var(--wa-leading-tight); }
+.wa-heading-4 { font-size: var(--wa-text-lg); font-weight: var(--wa-font-semibold); line-height: 1.3; }
+.wa-body { font-size: var(--wa-text-base); font-weight: var(--wa-font-normal); line-height: var(--wa-leading-normal); }
+.wa-caption { font-size: var(--wa-text-sm); font-weight: var(--wa-font-normal); line-height: var(--wa-leading-normal); color: var(--wa-text-secondary); }
+.wa-overline { font-size: var(--wa-text-xs); font-weight: var(--wa-font-semibold); letter-spacing: 0.5px; color: var(--wa-text-tertiary); }
+.wa-amount-large { font-size: var(--wa-text-2xl); font-weight: var(--wa-font-bold); line-height: var(--wa-leading-tight); font-feature-settings: 'tnum'; }
+.wa-amount-medium { font-size: var(--wa-text-lg); font-weight: var(--wa-font-bold); font-feature-settings: 'tnum'; }
+.wa-mono { font-family: var(--wa-font-mono); direction: ltr; }
+
+/* =======================================
+   Layout utilities
+   ======================================= */
+.page-content {
+  padding: 0 var(--wa-space-4);
+  padding-bottom: var(--wa-space-16);
+}
 @media (min-width: 768px) {
-  ion-toolbar {
-    --min-height: 64px;
-  }
+  .page-content { max-width: 720px; margin: 0 auto; }
+}
+@media (min-width: 1024px) {
+  .page-content { max-width: 960px; }
 }
 
-/* Grid system for responsive layouts */
-@media (min-width: 768px) {
-  .ion-hide-md-down {
-    display: none;
-  }
-}
-
-@media (max-width: 767px) {
-  .ion-hide-md-up {
-    display: none;
-  }
-}
-
-/* Focus states for accessibility */
-ion-button:focus,
-ion-input:focus,
-ion-textarea:focus,
-ion-select:focus {
-  outline: 2px solid var(--ion-color-whatsapp);
-  outline-offset: 2px;
-}
-
-/* Loading state skeleton animation */
-@keyframes skeleton-loading {
-  0% {
-    background-position: -200px 0;
-  }
-  100% {
-    background-position: calc(200px + 100%) 0;
-  }
-}
-
-.skeleton {
-  background: linear-gradient(
-    90deg,
-    var(--ion-color-light-shade) 25%,
-    var(--ion-color-light-tint) 50%,
-    var(--ion-color-light-shade) 75%
-  );
-  background-size: 200px 100%;
-  animation: skeleton-loading 1.5s infinite;
-  border-radius: var(--wa-radius-sm);
-}
-
-@media (prefers-color-scheme: dark) {
-  .skeleton {
-    background: linear-gradient(
-      90deg,
-      var(--ion-color-dark-shade) 25%,
-      var(--ion-color-dark-tint) 50%,
-      var(--ion-color-dark-shade) 75%
-    );
-    background-size: 200px 100%;
-  }
-}
-
-/* Utility classes */
-.text-center {
-  text-align: center;
-}
-
-.text-start {
-  text-align: start;
-}
-
-.text-end {
-  text-align: end;
-}
-
-.mt-sm { margin-top: var(--ion-spacing-sm); }
-.mt-md { margin-top: var(--ion-spacing-md); }
-.mt-lg { margin-top: var(--ion-spacing-lg); }
-.mt-xl { margin-top: var(--ion-spacing-xl); }
-
-.mb-sm { margin-bottom: var(--ion-spacing-sm); }
-.mb-md { margin-bottom: var(--ion-spacing-md); }
-.mb-lg { margin-bottom: var(--ion-spacing-lg); }
-.mb-xl { margin-bottom: var(--ion-spacing-xl); }
-
-.p-sm { padding: var(--ion-spacing-sm); }
-.p-md { padding: var(--ion-spacing-md); }
-.p-lg { padding: var(--ion-spacing-lg); }
-.p-xl { padding: var(--ion-spacing-xl); }
-
-/* Page transitions */
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity var(--wa-transition-medium) ease;
-}
-
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
-}
-
-.slide-up-enter-active,
-.slide-up-leave-active {
-  transition: all var(--wa-transition-medium) ease;
-}
-
-.slide-up-enter-from {
-  opacity: 0;
-  transform: translateY(20px);
-}
-
-.slide-up-leave-to {
-  opacity: 0;
-  transform: translateY(-20px);
-}
-
-/* IonRouterOutlet transitions */
-ion-router-outlet {
-  transition: opacity var(--wa-transition-medium) ease;
-}
+/* =======================================
+   Page transitions
+   ======================================= */
+.fade-enter-active, .fade-leave-active { transition: opacity var(--wa-transition-normal) var(--wa-ease-default); }
+.fade-enter-from, .fade-leave-to { opacity: 0; }

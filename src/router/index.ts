@@ -1,47 +1,52 @@
 import { createRouter, createWebHistory } from '@ionic/vue-router'
 import type { RouteRecordRaw } from 'vue-router'
 import { useConnectionStore } from '@/stores/connection'
+import AppTabs from '@/components/shared/AppTabs.vue'
 
 const routes: Array<RouteRecordRaw> = [
   {
     path: '/',
-    redirect: '/connection'
+    redirect: '/dashboard'
   },
   {
-    path: '/connection',
-    name: 'Connection',
-    component: () => import('@/views/ConnectionView.vue'),
-    meta: {
-      transition: 'fade'
-    }
+    path: '/',
+    component: AppTabs,
+    children: [
+      {
+        path: 'dashboard',
+        name: 'Dashboard',
+        component: () => import('@/views/DashboardView.vue'),
+        meta: { requiresConnection: true }
+      },
+      {
+        path: 'customers',
+        name: 'Customers',
+        component: () => import('@/views/CustomersView.vue'),
+        meta: { requiresConnection: true }
+      },
+      {
+        path: 'transactions',
+        name: 'Transactions',
+        component: () => import('@/views/TransactionsView.vue'),
+        meta: { requiresConnection: true }
+      },
+      {
+        path: 'settings',
+        name: 'Settings',
+        component: () => import('@/views/SettingsView.vue')
+      }
+    ]
   },
   {
-    path: '/dashboard',
-    name: 'Dashboard',
-    component: () => import('@/views/DashboardView.vue'),
-    meta: {
-      transition: 'fade',
-      requiresConnection: true
-    }
+    path: '/customers/:id',
+    name: 'CustomerDetail',
+    component: () => import('@/views/CustomerDetailView.vue'),
+    meta: { requiresConnection: true }
   },
-  {
-    path: '/messages',
-    name: 'Messages',
-    component: () => import('@/views/SendMessageView.vue'),
-    meta: {
-      transition: 'fade',
-      requiresConnection: true
-    }
-  },
-  {
-    path: '/accounting',
-    name: 'Accounting',
-    component: () => import('@/views/AccountingView.vue'),
-    meta: {
-      transition: 'fade',
-      requiresConnection: true
-    }
-  }
+  // Legacy redirects
+  { path: '/connection', redirect: '/settings' },
+  { path: '/messages', redirect: '/customers' },
+  { path: '/accounting', redirect: '/customers' }
 ]
 
 const router = createRouter({
@@ -49,27 +54,18 @@ const router = createRouter({
   routes
 })
 
-// Navigation guard: check connection status for protected routes
 router.beforeEach(async (to, _from, next) => {
   const connectionStore = useConnectionStore()
 
-  // If navigating to a protected route, ensure store is initialized first
   if (to.meta?.requiresConnection) {
-    // If status hasn't been fetched yet, fetch it
     if (connectionStore.status === null) {
       await connectionStore.fetchStatus()
     }
-
-    // Check if connected after fetching status
     if (!connectionStore.isConnected) {
-      next('/connection')
+      next('/settings')
       return
     }
   }
-
-  // Add page transition classes based on route meta
-  const transition = (to.meta?.transition as string) || 'fade'
-  document.body.setAttribute('data-page-transition', transition)
   next()
 })
 

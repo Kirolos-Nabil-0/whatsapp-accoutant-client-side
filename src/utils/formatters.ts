@@ -21,7 +21,9 @@ export function formatCurrency(amount: number): string {
  * Format date in Arabic locale
  */
 export function formatDate(dateString: string): string {
+  if (!dateString) return ''
   const date = new Date(dateString)
+  if (isNaN(date.getTime())) return ''
 
   return new Intl.DateTimeFormat('ar-EG', {
     year: 'numeric',
@@ -34,7 +36,9 @@ export function formatDate(dateString: string): string {
  * Format date and time in Arabic locale
  */
 export function formatDateTime(dateString: string): string {
+  if (!dateString) return ''
   const date = new Date(dateString)
+  if (isNaN(date.getTime())) return ''
 
   return new Intl.DateTimeFormat('ar-EG', {
     year: 'numeric',
@@ -50,7 +54,9 @@ export function formatDateTime(dateString: string): string {
  * Format relative time (e.g., "منذ 5 دقائق")
  */
 export function formatRelativeTime(dateString: string): string {
+  if (!dateString) return ''
   const date = new Date(dateString)
+  if (isNaN(date.getTime())) return ''
   const now = new Date()
   const diffMs = now.getTime() - date.getTime()
   const diffSeconds = Math.floor(diffMs / 1000)

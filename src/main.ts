@@ -15,6 +15,9 @@ import '@ionic/vue/css/text-transformation.css'
 import '@ionic/vue/css/flex-utils.css'
 import '@ionic/vue/css/display.css'
 
+/* Ionic dark mode - auto follows system preference */
+import '@ionic/vue/css/palettes/dark.system.css'
+
 import './style.css'
 
 const app = createApp(App)

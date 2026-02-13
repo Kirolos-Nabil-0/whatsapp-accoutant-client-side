@@ -1,13 +1,17 @@
 <template>
   <IonApp>
-    <AppTabs />
+    <IonRouterOutlet />
   </IonApp>
 </template>
 
 <script setup lang="ts">
-import { IonApp } from '@ionic/vue'
-import AppTabs from '@/components/AppTabs.vue'
-</script>
+import { onMounted } from 'vue'
+import { IonApp, IonRouterOutlet } from '@ionic/vue'
+import { useSettingsStore } from '@/stores/settings'
 
-<style scoped>
-</style>
+const settingsStore = useSettingsStore()
+
+onMounted(() => {
+  settingsStore.fetchSettings()
+})
+</script>

@@ -1,319 +1,148 @@
 <template>
   <ion-page>
-    <ion-header :class="['ion-no-border', 'app-header']">
-      <ion-toolbar color="whatsapp">
-        <ion-title class="header-title">لوحة التحكم</ion-title>
-        <ion-buttons slot="end">
-          <ion-button @click="handleLogout" aria-label="تسجيل الخروج">
-            <ion-icon slot="icon-only" :icon="logOutOutline" />
-          </ion-button>
-        </ion-buttons>
-      </ion-toolbar>
-    </ion-header>
+    <PageHeader title="الرئيسية">
+      <template #end-buttons>
+        <StatusBadge :status="connectionDisplayStatus" size="md" :show-label="false" />
+      </template>
+    </PageHeader>
 
-    <ion-content :fullscreen="true" class="ion-padding">
+    <ion-content :fullscreen="true">
       <ion-refresher slot="fixed" @ionRefresh="handleRefresh">
         <ion-refresher-content />
       </ion-refresher>
 
-      <ion-grid>
-        <ion-row>
-          <ion-col size="12" size-md="10" offset-md="1" size-lg="8" offset-lg="2">
-            <!-- Session Info -->
-            <SessionInfo />
+      <SummaryCards
+        :total-customers="accountingStore.customers.length"
+        :total-debt="accountingStore.totalDebt"
+        :total-credit="accountingStore.totalCredit"
+        :net-balance="accountingStore.netBalance"
+        :net-direction="accountingStore.netDirection"
+        :loading="accountingStore.loading"
+      />
 
-            <!-- Accounting Summary -->
-            <AccountingSummary />
+      <ion-list-header>
+        <ion-label>الاتجاه الشهري</ion-label>
+      </ion-list-header>
+      <div class="page-content">
+        <TrendChart
+          :transactions="accountingStore.allTransactions"
+          :loading="accountingStore.loading"
+        />
+      </div>
 
-            <!-- Quick Actions -->
-            <ion-card class="actions-card">
-              <ion-card-header>
-                <ion-card-title>إجراءات سريعة</ion-card-title>
-              </ion-card-header>
-              <ion-card-content>
-                <ion-row class="ion-margin-top">
-                  <ion-col size="12" size-md="6">
-                    <ion-button
-                      expand="block"
-                      color="primary"
-                      @click="goToAccounting"
-                      class="quick-action-button"
-                    >
-                      <ion-icon slot="start" :icon="receiptOutline" />
-                      إدارة الحسابات
-                    </ion-button>
-                  </ion-col>
-                  <ion-col size="12" size-md="6">
-                    <ion-button
-                      expand="block"
-                      color="whatsapp"
-                      @click="goToMessages"
-                      class="quick-action-button"
-                    >
-                      <ion-icon slot="start" :icon="chatbubbleOutline" />
-                      إرسال رسالة
-                    </ion-button>
-                  </ion-col>
-                </ion-row>
-              </ion-card-content>
-            </ion-card>
+      <ion-list-header>
+        <ion-label>آخر المعاملات</ion-label>
+        <ion-button fill="clear" size="small" router-link="/transactions">
+          عرض الكل
+        </ion-button>
+      </ion-list-header>
+      <div class="page-content">
+        <RecentTransactions
+          :transactions="recentTransactions"
+          :loading="accountingStore.loading"
+          @tap-transaction="goToCustomer"
+        />
+      </div>
 
-            <!-- Debug Info -->
-            <DebugCard />
-
-            <!-- Health Status -->
-            <ion-card class="health-card">
-              <ion-card-header>
-                <ion-card-title>حالة الخادم</ion-card-title>
-              </ion-card-header>
-              <ion-card-content>
-                <ion-item>
-                  <ion-icon
-                    slot="start"
-                    :icon="healthStatus === 'ok' ? checkmarkCircle : alertCircle"
-                    :color="healthStatus === 'ok' ? 'success' : 'danger'"
-                    class="health-icon"
-                  />
-                  <ion-label>
-                    <h3>{{ healthStatus === 'ok' ? 'متصل' : 'غير متصل' }}</h3>
-                    <p v-if="healthData">
-                      عمر الخادم: {{ formatUptime(healthData.uptime) }}
-                    </p>
-                  </ion-label>
-                </ion-item>
-                <ion-button
-                  fill="clear"
-                  size="small"
-                  @click="checkHealth"
-                  class="refresh-health-button"
-                >
-                  <ion-icon slot="start" :icon="refreshOutline" />
-                  تحديث
-                </ion-button>
-              </ion-card-content>
-            </ion-card>
-          </ion-col>
-        </ion-row>
-      </ion-grid>
+      <ion-fab slot="fixed" vertical="bottom" horizontal="start">
+        <ion-fab-button @click="showTransactionForm = true" aria-label="إضافة معاملة">
+          <ion-icon :icon="addOutline" />
+        </ion-fab-button>
+      </ion-fab>
     </ion-content>
 
-    <!-- Logout Confirmation Alert -->
-    <ion-alert
-      :is-open="showLogoutAlert"
-      header="تأكيد تسجيل الخروج"
-      message="هل أنت متأكد من تسجيل الخروج من واتساب؟"
-      :buttons="[
-        {
-          text: 'إلغاء',
-          role: 'cancel'
-        },
-        {
-          text: 'تسجيل الخروج',
-          role: 'destructive',
-          handler: handleLogout
-        }
-      ]"
-      @did-dismiss="showLogoutAlert = false"
-    />
-
-    <!-- Error Toast -->
-    <ion-toast
-      :is-open="!!error"
-      :message="error || ''"
-      duration="4000"
-      color="danger"
-      position="top"
-      :buttons="[
-        {
-          text: 'حسناً',
-          role: 'cancel'
-        }
-      ]"
-      @did-dismiss="error = null"
+    <TransactionForm
+      :is-open="showTransactionForm"
+      @close="showTransactionForm = false"
+      @saved="handleTransactionSaved"
     />
   </ion-page>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import {
-  IonPage,
-  IonHeader,
-  IonToolbar,
-  IonTitle,
-  IonContent,
-  IonRefresher,
-  IonRefresherContent,
-  IonGrid,
-  IonRow,
-  IonCol,
-  IonButton,
-  IonButtons,
-  IonIcon,
-  IonCard,
-  IonCardHeader,
-  IonCardTitle,
-  IonCardContent,
-  IonItem,
-  IonLabel,
-  IonAlert,
-  IonToast
+  IonPage, IonContent, IonRefresher, IonRefresherContent,
+  IonFab, IonFabButton, IonIcon, IonButton, IonListHeader, IonLabel
 } from '@ionic/vue'
-import {
-  logOutOutline,
-  chatbubbleOutline,
-  receiptOutline,
-  checkmarkCircle,
-  alertCircle,
-  refreshOutline
-} from 'ionicons/icons'
-import { useConnectionStore } from '@/stores/connection'
+import { addOutline } from 'ionicons/icons'
 import { useAccountingStore } from '@/stores/accounting'
-import { whatsappApi, type HealthResponse } from '@/api/whatsapp-api'
-import { SessionInfo, DebugCard, AccountingSummary } from '@/components'
+import { useConnectionStore } from '@/stores/connection'
+import PageHeader from '@/components/shared/PageHeader.vue'
+import StatusBadge from '@/components/shared/StatusBadge.vue'
+import SummaryCards from '@/components/dashboard/SummaryCards.vue'
+import TrendChart from '@/components/dashboard/TrendChart.vue'
+import RecentTransactions from '@/components/dashboard/RecentTransactions.vue'
+import TransactionForm from '@/components/transactions/TransactionForm.vue'
+import type { Transaction } from '@/types'
 
 const router = useRouter()
-const connectionStore = useConnectionStore()
 const accountingStore = useAccountingStore()
+const connectionStore = useConnectionStore()
 
-const showLogoutAlert = ref(false)
-const healthStatus = ref<'ok' | 'error'>('ok')
-const healthData = ref<HealthResponse | null>(null)
-const error = ref<string | null>(null)
+const showTransactionForm = ref(false)
 
-function goToMessages() {
-  router.push('/messages')
-}
+const connectionDisplayStatus = computed(() => {
+  if (connectionStore.isConnected) return 'connected' as const
+  if (connectionStore.reconnecting || connectionStore.connectionStatus === 'qr_ready' || connectionStore.connectionStatus === 'connecting') return 'connecting' as const
+  return 'disconnected' as const
+})
 
-function goToAccounting() {
-  router.push('/accounting')
-}
+const recentTransactions = computed(() => {
+  const txs = [...accountingStore.allTransactions]
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+    .slice(0, 10)
 
-async function handleLogout() {
-  try {
-    await connectionStore.logout()
-    showLogoutAlert.value = false
-    router.push('/connection')
-  } catch (err) {
-    error.value = 'فشل تسجيل الخروج'
+  return txs.map(t => {
+    const customer = accountingStore.customers.find(c => c.id === t.customerId)
+    return {
+      ...t,
+      customerName: customer?.name || undefined,
+      customerPhone: customer?.phone || undefined
+    }
+  })
+})
+
+onMounted(async () => {
+  if (!accountingStore.hasCustomers) {
+    await accountingStore.fetchCustomers()
   }
-}
+  await accountingStore.fetchAllTransactions()
+})
 
 async function handleRefresh(event: CustomEvent) {
   try {
     await Promise.all([
       accountingStore.fetchCustomers(),
-      checkHealth()
+      accountingStore.fetchAllTransactions()
     ])
-  } catch (err) {
-    // Errors are handled by stores
   } finally {
-    ;(event.target as HTMLIonRefresherElement)?.complete()
+    (event.target as HTMLIonRefresherElement).complete()
   }
 }
 
-async function checkHealth() {
-  try {
-    healthData.value = await whatsappApi.getHealth()
-    healthStatus.value = 'ok'
-  } catch {
-    healthStatus.value = 'error'
-  }
+function goToCustomer(transaction: Transaction) {
+  router.push(`/customers/${transaction.customerId}`)
 }
 
-function formatUptime(seconds: number): string {
-  if (seconds < 60) return `${seconds} ثانية`
-  if (seconds < 3600) return `${Math.floor(seconds / 60)} دقيقة`
-  if (seconds < 86400) return `${Math.floor(seconds / 3600)} ساعة`
-  return `${Math.floor(seconds / 86400)} يوم`
+async function handleTransactionSaved() {
+  await Promise.all([
+    accountingStore.fetchCustomers(),
+    accountingStore.fetchAllTransactions()
+  ])
 }
-
-onMounted(() => {
-  checkHealth()
-  // Fetch accounting data for summary (don't block on errors)
-  accountingStore.fetchCustomers().catch(() => {
-    // Error will be displayed in AccountingSummary component
-  })
-})
 </script>
 
 <style scoped>
-/* Header styling */
-.app-header {
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+ion-fab-button {
+  --background: var(--wa-primary);
+  --background-hover: var(--wa-primary-dark);
+  --box-shadow: var(--wa-shadow-lg);
+  --color: var(--wa-primary-contrast);
 }
 
-.header-title {
-  font-weight: 700;
-  font-size: 1.1rem;
-}
-
-/* Cards styling */
-.actions-card,
-.health-card {
-  border-radius: 16px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
-  margin-bottom: var(--ion-spacing-md);
-  overflow: hidden;
-}
-
-/* Quick action buttons */
-.quick-action-button {
-  height: 56px;
-  --border-radius: 12px;
-  font-weight: 600;
-  margin-bottom: var(--ion-spacing-sm);
-}
-
-.logout-button {
-  --border-width: 2px;
-}
-
-/* Health card specific */
-.health-icon {
-  font-size: 28px;
-}
-
-.refresh-health-button {
-  margin-top: var(--ion-spacing-sm);
-}
-
-/* Dark mode adjustments */
-@media (prefers-color-scheme: dark) {
-  ion-content {
-    --background: #121212;
-  }
-
-  .actions-card,
-  .health-card {
-    --background: #1e1e1e;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
-  }
-
-  ion-card-header {
-    --color: #ffffff;
-  }
-
-  ion-card-title {
-    color: #ffffff;
-  }
-
-  ion-item {
-    --background: transparent;
-    --color: #e0e0e0;
-  }
-}
-
-/* Light mode specific styling */
-@media (prefers-color-scheme: light) {
-  ion-content {
-    --background: #f5f5f5;
-  }
-
-  .actions-card,
-  .health-card {
-    --background: #ffffff;
-  }
+ion-list-header {
+  margin-top: var(--wa-space-4);
 }
 </style>
