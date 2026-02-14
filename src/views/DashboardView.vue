@@ -95,9 +95,11 @@ const recentTransactions = computed(() => {
     .slice(0, 10)
 
   return txs.map(t => {
-    const customer = accountingStore.customers.find(c => c.id === t.customerId)
+    const cid = t.customer?.id || t.customerId
+    const customer = t.customer || accountingStore.customers.find(c => c.id === cid)
     return {
       ...t,
+      customerId: cid,
       customerName: customer?.name || undefined,
       customerPhone: customer?.phone || undefined
     }
@@ -123,7 +125,8 @@ async function handleRefresh(event: CustomEvent) {
 }
 
 function goToCustomer(transaction: Transaction) {
-  router.push(`/customers/${transaction.customerId}`)
+  const cid = transaction.customer?.id || transaction.customerId
+  router.push(`/customers/${cid}`)
 }
 
 async function handleTransactionSaved() {

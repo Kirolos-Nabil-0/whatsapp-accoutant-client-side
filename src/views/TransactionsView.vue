@@ -163,9 +163,11 @@ const activeFilterChips = computed(() => {
 const filteredTransactions = computed(() => {
   let list = accountingStore.allTransactions
     .map(t => {
-      const customer = accountingStore.customers.find(c => c.id === t.customerId)
+      const cid = t.customer?.id || t.customerId
+      const customer = t.customer || accountingStore.customers.find(c => c.id === cid)
       return {
         ...t,
+        customerId: cid,
         customerName: customer?.name || undefined,
         customerPhone: customer?.phone || undefined
       }
@@ -205,7 +207,8 @@ const actionSheetButtons = computed(() => [
     text: 'عرض العميل',
     handler: () => {
       if (selectedTransaction.value) {
-        router.push(`/customers/${selectedTransaction.value.customerId}`)
+        const cid = selectedTransaction.value.customer?.id || selectedTransaction.value.customerId
+        router.push(`/customers/${cid}`)
       }
     }
   },

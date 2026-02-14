@@ -7,7 +7,12 @@ export type TransactionType =
 export interface Transaction {
   id: string
   refNumber: number
-  customerId: string
+  customerId?: string
+  customer?: {
+    id: string
+    phone: string
+    name: string | null
+  }
   type: TransactionType
   amount: number
   note?: string | null

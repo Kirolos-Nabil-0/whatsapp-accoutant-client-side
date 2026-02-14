@@ -129,7 +129,7 @@ const form = reactive({
 watch(() => props.isOpen, (open) => {
   if (open) {
     if (props.editTransaction) {
-      form.customerId = props.editTransaction.customerId
+      form.customerId = props.editTransaction.customer?.id || props.editTransaction.customerId || ''
       form.type = props.editTransaction.type
       form.amount = props.editTransaction.amount
       form.note = props.editTransaction.note || ''
